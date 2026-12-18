@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="J-LIGHT JOBS — recherche d'opportunités professionnelles">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>J-LIGHT JOBS</title>
+  <style>
+    :root{--navy:#101b35;--navy2:#1a2a4d;--gold:#d9ad4b;--paper:#f4f6fa;--ink:#172033}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,Arial}
+    header{background:linear-gradient(130deg,var(--navy),var(--navy2));color:white;padding:22px 18px 25px;border-bottom:4px solid var(--gold)}
+    .brand{font-weight:900;letter-spacing:1.5px;font-size:24px}.brand span{color:var(--gold)}
+    header p{margin:6px 0 0;color:#d9dfeb;font-size:13px}
+    main{max-width:850px;margin:auto;padding:16px}
+    .panel{background:white;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 5px 18px #14213b10}
+    h2{font-size:17px;margin:0 0 12px;color:var(--navy)}
+    label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+    input,select{width:100%;padding:12px;border:1px solid #d6dce7;border-radius:10px;background:#fff;font:inherit}
+    button{border:0;border-radius:11px;padding:12px 15px;font-weight:750;background:var(--gold);color:#1b2230;font-size:15px}
+    button.secondary{background:#e9edf5;color:var(--navy)}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+    .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}
+    .tabs button.active{background:var(--navy);color:white}
+    .job{border:1px solid #e6eaf1;border-radius:13px;padding:13px;margin-top:10px}
+    .job h3{margin:0 0 5px;font-size:16px;color:var(--navy)}
+    .muted{color:#687386;font-size:13px}.tag{display:inline-block;background:#f5edda;color:#705315;border-radius:20px;padding:4px 8px;font-size:11px;margin:7px 5px 0 0}
+    .job p{margin:8px 0;font-size:14px}.job a{color:#173c79;font-weight:700}
+    .hidden{display:none}.note{font-size:12px;color:#687386;line-height:1.5}
+    .empty{padding:20px;text-align:center;color:#697386}
+    footer{text-align:center;padding:15px;color:#7b8493;font-size:12px}
+  </style>
+</head>
+<body>
+<header><div class="brand">J-LIGHT <span>JOBS</span></div><p>Des opportunités. De nouvelles perspectives.</p></header>
+<main>
+  <div class="tabs">
+    <button id="tabSearch" class="active">Recherche</button>
+    <button id="tabSaved" class="secondary">Favoris <span id="savedCount">0</span></button>
+    <button id="tabAbout" class="secondary">Infos</button>
+  </div>
+  <section id="searchView">
+    <div class="panel">
+      <h2>Trouver un emploi</h2>
+      <label for="keyword">Métier ou mot-clé</label>
+      <input id="keyword" value="electrician" placeholder="Ex. électricien, administratif, usine">
+      <label for="region">Zone géographique</label>
+      <select id="region"><option value="all">Toutes les zones disponibles</option><option value="africa">Afrique</option><option value="remote">Télétravail</option><option value="world">International</option></select>
+      <div class="actions"><button id="searchBtn">Rechercher des offres</button><button class="secondary" id="clearBtn">Effacer</button></div>
+      <p class="note">Les résultats dépendent des flux publics connectés. Vérifie toujours les conditions, la date limite et le sponsoring de visa sur le site officiel de l'employeur.</p>
+    </div>
+    <div class="panel"><h2>Résultats</h2><div id="results" class="empty">Lance une recherche pour afficher les offres.</div></div>
+  </section>
+  <section id="savedView" class="hidden"><div class="panel"><h2>Mes offres favorites</h2><div id="savedJobs" class="empty">Aucune offre enregistrée.</div></div></section>
+  <section id="aboutView" class="hidden"><div class="panel"><h2>À propos de J-LIGHT JOBS</h2>
+    <p>Cette première version facilite la consultation d'offres publiques, notamment dans les métiers techniques, administratifs, la production et le télétravail.</p>
+    <p><b>Important :</b> J-LIGHT JOBS ne postule pas à ta place et ne contacte aucun employeur. Les offres internationales ne garantissent pas un visa, un billet d'avion ou un hébergement. Ces aides doivent être confirmées directement auprès de l'entreprise.</p>
+    <p class="note">Sources de cette version : Remotive et Arbeitnow. La couverture de la Côte d'Ivoire est limitée et les annonces doivent être vérifiées sur leur site d'origine.</p>
+  </div></section>
+</main>
+<footer>J-LIGHT JOBS · Première version web installable</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='jlightjobs_saved_v1';
+let saved=JSON.parse(localStorage.getItem(KEY)||'[]');
+function updateSaved(){ $('savedCount').textContent=saved.length; renderSaved(); }
+function show(which){
+  ['search','saved','about'].forEach(v=>{$(v+'View').classList.toggle('hidden',v!==which);$('tab'+v[0].toUpperCase()+v.slice(1)).classList.toggle('active',v===which);$('tab'+v[0].toUpperCase()+v.slice(1)).classList.toggle('secondary',v!==which);});
+}
+$('tabSearch').onclick=()=>show('search');$('tabSaved').onclick=()=>show('saved');$('tabAbout').onclick=()=>show('about');
+$('clearBtn').onclick=()=>{$('keyword').value='';$('results').textContent='Saisis un métier puis lance la recherche.'};
+function card(job){
+ const div=document.createElement('article');div.className='job';
+ const title=document.createElement('h3');title.textContent=job.title||'Poste non précisé';div.append(title);
+ const meta=document.createElement('div');meta.className='muted';meta.textContent=[job.company,job.location,job.type].filter(Boolean).join(' · ');div.append(meta);
+ if(job.tags?.length){job.tags.slice(0,3).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;div.append(s)})}
+ const desc=document.createElement('p');desc.textContent=(job.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,260);div.append(desc);
+ const link=document.createElement('a');link.href=job.url;link.target='_blank';link.rel='noopener';link.textContent='Voir l’offre et postuler';div.append(link);
+ const btn=document.createElement('button');btn.className='secondary';btn.style.marginLeft='10px';btn.textContent=saved.some(x=>x.url===job.url)?'Retirer des favoris':'Ajouter aux favoris';
+ btn.onclick=()=>{if(saved.some(x=>x.url===job.url))saved=saved.filter(x=>x.url!==job.url);else saved.push(job);localStorage.setItem(KEY,JSON.stringify(saved));updateSaved();btn.textContent=saved.some(x=>x.url===job.url)?'Retirer des favoris':'Ajouter aux favoris'};div.append(btn);
+ return div;
+}
+function renderSaved(){const box=$('savedJobs');box.innerHTML='';if(!saved.length){box.className='empty';box.textContent='Aucune offre enregistrée.';return}box.className='';saved.forEach(j=>box.append(card(j)))}
+function renderJobs(jobs){const box=$('results');box.innerHTML='';if(!jobs.length){box.className='empty';box.textContent='Aucune offre trouvée avec ce mot-clé. Essaie un autre terme.';return}box.className='';jobs.slice(0,5).forEach(j=>box.append(card(j)))}
+async function search(){
+ const term=$('keyword').value.trim()||'electrician';const region=$('region').value;const box=$('results');box.className='empty';box.textContent='Recherche en cours…';
+ try{
+  const [r1,r2]=await Promise.allSettled([
+   fetch('https://remotive.com/api/remote-jobs?search='+encodeURIComponent(term)),
+   fetch('https://www.arbeitnow.com/api/job-board-api')
+  ]);
+  let jobs=[];
+  if(r1.status==='fulfilled'&&r1.value.ok){const d=await r1.value.json();jobs=jobs.concat((d.jobs||[]).map(j=>({title:j.title,company:j.company_name,location:j.candidate_required_location||'Télétravail',type:j.job_type,description:j.description,url:j.url,tags:j.tags||[]})))}
+  if(r2.status==='fulfilled'&&r2.value.ok){const d=await r2.value.json();const words=term.toLowerCase().split(/\s+/);jobs=jobs.concat((d.data||[]).filter(j=>(j.title+' '+(j.description||'')+' '+(j.tags||[]).join(' ')).toLowerCase().includes(term.toLowerCase())||words.some(w=>(j.title+' '+(j.description||'')).toLowerCase().includes(w))).map(j=>({title:j.title,company:j.company_name,location:j.location,type:j.job_types?.join(', '),description:j.description,url:j.url,tags:j.tags||[]})))}
+  const seen=new Set();jobs=jobs.filter(j=>j.url&&!seen.has(j.url)&&seen.add(j.url));
+  if(region==='remote')jobs=jobs.filter(j=>(j.location||'').toLowerCase().includes('remote')||(j.location||'').toLowerCase().includes('worldwide')||(j.location||'').toLowerCase().includes('anywhere'));
+  if(region==='africa')jobs=jobs.filter(j=>(j.location||'').toLowerCase().match(/africa|ivory|côte|ghana|nigeria|senegal|kenya|south africa|morocco|remote|worldwide/));
+  renderJobs(jobs);
+ }catch(e){box.className='empty';box.textContent='Impossible de récupérer les offres pour le moment. Vérifie ta connexion puis réessaie.'}
+}
+$('searchBtn').onclick=search;updateSaved();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
